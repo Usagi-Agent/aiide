@@ -34,7 +34,7 @@ RESERVED: set[str] = set()
 # The AI-IDE release that first reads each type and each style field — the
 # same table as the app's `ShareCompatibility` (FORMAT.md §2.4).
 OLDEST = "1.15.0"                    # the first release with sharing at all
-LATEST_RELEASED = "1.20.0"           # on the App Store; override with --released
+LATEST_RELEASED = "1.24.0"           # on the App Store; override with --released
 LEGACY_LAST = "1.20.0"               # the last release that reads only aiide-index.json
 TYPE_SINCE = {"prompt": "1.15.0", "style": "1.15.0", "kb": "1.15.0",
               "brand": "1.17.0", "reading": "1.17.0", "task": "1.17.0",

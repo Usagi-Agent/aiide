@@ -113,7 +113,7 @@ owner/repo
 | `.aiide-task` | 工作（一組常用設定，**內嵌它用到的指令與 KB 條目**） | ✅ 1.17.0 起 | §4.9 |
 | `.aiide-script` | 腳本（**內嵌它讀取的檔案**） | ✅ 1.17.0 起 | §4.10 |
 | `.aiide-profile` | Provider 設定（不含金鑰） | ✅ 1.17.0 起 | §4.10a |
-| `.aiide-handbook` | 簡報輸出手冊（版型、字級、給 AI 的守則） | ✅ **1.21.0** 起（尚未上架） | §4.10b |
+| `.aiide-handbook` | 簡報輸出手冊（版型、字級、給 AI 的守則） | ✅ **1.21.0** 起 | §4.10b |
 
 **舊版 App 不會因為新型別而出錯**：打不開的型別會被認出來並計數——使用者看到的是「3 個項目需要更新 App」，不是「這個來源好像沒東西」。1.17.0 起掃描器認的是 `aiide-` 這個**前綴**，所以未來新增的型別同樣會被算進去；1.15／1.16 只認得當時的三種副檔名，其他的直接看不到。但「不出錯」不等於「不受影響」——要讓舊版**完全看不到**新東西，照 §2.4 的方式發佈。
 
@@ -133,8 +133,8 @@ owner/repo
 | `.aiide-style` 的 `field`：`refine`、`illustration`、`slideImage` | 1.15.0 |
 | `.aiide-brand`、`.aiide-pdf`／`-word`／`-excel`／`-slides`、`.aiide-reading`、`.aiide-task`、`.aiide-script`、`.aiide-profile` | 1.17.0 |
 | `.aiide-style` 的 `field`：`reportRefine`、`organize`、`expand`、`researchPlan`、`researchWrite` | 1.20.0 |
-| `.aiide-style` 的 `field`：`refine.proofread`、`refine.tone.formal`、`refine.tone.casual`、`refine.tone.executive`、`refine.condense.report`、`refine.condense.deck`、`refine.terms` | 1.21.0（尚未上架） |
-| `.aiide-handbook` | 1.21.0（尚未上架） |
+| `.aiide-style` 的 `field`：`refine.proofread`、`refine.tone.formal`、`refine.tone.casual`、`refine.tone.executive`、`refine.condense.report`、`refine.condense.deck`、`refine.terms` | 1.21.0 |
+| `.aiide-handbook` | 1.21.0 |
 
 （這份文件先前把 1.17.0 的那幾種寫成 1.16.0；以 App Store 的更新說明為準是 1.17.0。）
 
