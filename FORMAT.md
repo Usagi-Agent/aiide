@@ -114,6 +114,7 @@ owner/repo
 | `.aiide-script` | 腳本（**內嵌它讀取的檔案**） | ✅ 1.17.0 起 | §4.10 |
 | `.aiide-profile` | Provider 設定（不含金鑰） | ✅ 1.17.0 起 | §4.10a |
 | `.aiide-handbook` | 簡報輸出手冊（版型、字級、給 AI 的守則） | ✅ **1.21.0** 起 | §4.10b |
+| `.aiide-design` | 簡報風格（配色、氣氛、插圖與裝飾的寫法，可附一張母圖） | ✅ **1.26.0** 起 | §4.10c |
 
 **舊版 App 不會因為新型別而出錯**：打不開的型別會被認出來並計數——使用者看到的是「3 個項目需要更新 App」，不是「這個來源好像沒東西」。1.17.0 起掃描器認的是 `aiide-` 這個**前綴**，所以未來新增的型別同樣會被算進去；1.15／1.16 只認得當時的三種副檔名，其他的直接看不到。但「不出錯」不等於「不受影響」——要讓舊版**完全看不到**新東西，照 §2.4 的方式發佈。
 
@@ -135,6 +136,7 @@ owner/repo
 | `.aiide-style` 的 `field`：`reportRefine`、`organize`、`expand`、`researchPlan`、`researchWrite` | 1.20.0 |
 | `.aiide-style` 的 `field`：`refine.proofread`、`refine.tone.formal`、`refine.tone.casual`、`refine.tone.executive`、`refine.condense.report`、`refine.condense.deck`、`refine.terms` | 1.21.0 |
 | `.aiide-handbook` | 1.21.0 |
+| `.aiide-design` | 1.26.0 |
 
 （這份文件先前把 1.17.0 的那幾種寫成 1.16.0；以 App Store 的更新說明為準是 1.17.0。）
 
@@ -793,6 +795,47 @@ weekly-proofread.zh-Hant.aiide-script   （其實是一個 zip）
 | 安裝後 | **不會自動選用**，使用者要自己到資源庫選 |
 | 檔案上限 | 2 MB |
 
+### 4.10c `.aiide-design`（zip，1.26.0 起）
+
+一個**簡報風格**：App 裡「資源庫 → 簡報風格」的「我的風格」，用在 AI 整頁設計與整頁圖像。
+
+```
+my-style.zh-Hant.aiide-design
+├── manifest.json     type 是 design
+├── design.json       風格內容
+└── assets/master     選填：母圖（JPEG，沒有副檔名）
+```
+
+`design.json`：
+
+```json
+{
+  "name": "暖色手繪",
+  "summary": "課堂與工作坊用",
+  "design": {
+    "design_mood": "親切、手作感",
+    "design_palette": "#F6E7D2, #C8553D, #2F3E46",
+    "design_illustration": "粗線條手繪插圖",
+    "design_decor": "balanced",
+    "design_notes": "標題靠左，每頁最多一張插圖"
+  }
+}
+```
+
+`design` 的欄位都是字串、都可以省略，但**至少要有一個欄位或一張母圖**，否則整份拒收。`design_style` 是 App 內建風格的代號；請在 App 裡選內建風格再匯出，不要自己編。
+
+| | |
+|---|---|
+| 看不懂的欄位、超過 1000 字的欄位 | 不加入，並列出名稱 |
+| `design_palette` | 用逗號分開的 6 位色碼，最多 5 個；不是色碼的不加入 |
+| `design_decor` | 裝飾多寡，只有 `minimal`（簡約）、`balanced`（適中）、`rich`（豐富）三種 |
+| 母圖 | App 會重新解碼，長邊縮到 1600；解不開就不加入並說明 |
+| `design_master` | 一律不收（那是某台裝置自己的圖片位置） |
+| 名稱、說明 | 最多 60 字、200 字，超過的截掉 |
+| 檔案上限 | 5 MB |
+
+最可靠的做法是在 App 的「資源庫 → 簡報風格」把「我的風格」匯出成檔案。**母圖會公開**：放進來之前，先確認它沒有不該公開的文字或圖片，而且你有權分享。
+
 ### 4.11 更新：不升 `version`，使用者就收不到通知
 
 App 判斷「有沒有新版」時，只用掃描已經知道的東西——比對內容意味著每次重新整理都要把使用者已安裝的每一個項目重新下載一遍。所以：
@@ -1056,7 +1099,7 @@ App 這一端對應的規則：一律不自動安裝、不自動更新、瀏覽�
 - **`appMinVersion` 從 1.21.0 起有效**：App 比它舊就拒絕並說「需要 AI-IDE x.y」。1.20 以前的 App 靠兩份索引隔開（§2.4）。
 - **不認得的 `type` 會被計數並顯示成「需要更新 App」**，而且掃描器認的是 `aiide-` 這個**前綴**而不是一份固定清單，所以下列尚未實作的型別現在就放進 repo 是安全的：
 
-目前**沒有**保留中的型別：這份文件曾經預告的 `.aiide-task` 與 `.aiide-script` 從 1.17.0 起都是正式型別（§4.9、§4.10），`.aiide-profile` 是第十二種（§4.10a），`.aiide-handbook` 是 1.21.0 的第十三種（§4.10b）。前綴規則仍然成立，所以之後新增的型別放進 repo 一樣是安全的——舊版 App 看到 `.aiide-profile` 會說「需要更新 App」，不會把它丟掉。
+目前**沒有**保留中的型別：這份文件曾經預告的 `.aiide-task` 與 `.aiide-script` 從 1.17.0 起都是正式型別（§4.9、§4.10），`.aiide-profile` 是第十二種（§4.10a），`.aiide-handbook` 是 1.21.0 的第十三種（§4.10b），`.aiide-design` 是 1.26.0 的第十四種（§4.10c）。前綴規則仍然成立，所以之後新增的型別放進 repo 一樣是安全的——舊版 App 看到 `.aiide-profile` 會說「需要更新 App」，不會把它丟掉。
 
 > **`brandKit` 這個拼法。** 這份文件曾經預告 `.aiide-brand` 的 `type` 會是 `brandKit`，實作時定為 `brand`。**兩種寫法 App 都讀得懂**（`brandKit` 被當成 `brand`），照舊版文件做的檔案不會壞；新檔案請寫 `brand`。
 

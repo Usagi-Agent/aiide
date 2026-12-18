@@ -15,7 +15,7 @@
 | `kb/` | KB 庫條目包 | `.aiide-kb` |
 | `environments/` | 工作環境範例（指令＋資料檔＋預填對話打包成一鍵載入連結） | Markdown |
 
-App 1.17.0 起還多了幾種，這個 repo 目前還沒有放，但格式都已經定案（見 [FORMAT.md](FORMAT.md) §4.6–4.10a）：品牌套件 `.aiide-brand`、匯出樣板 `.aiide-pdf` / `.aiide-word` / `.aiide-excel` / `.aiide-slides`、閱讀外觀 `.aiide-reading`、工作 `.aiide-task`（它會把自己用到的指令與 KB 條目一起帶走）、腳本 `.aiide-script`（它會把自己讀取的檔案一起帶走）、Provider 設定 `.aiide-profile`。1.21.0 再加簡報手冊 `.aiide-handbook`（§4.10b）。**每一種、每個風格欄位從哪一版開始，以及怎麼發佈才不影響舊版 App，見 FORMAT.md §2.4。**
+App 1.17.0 起還多了幾種，這個 repo 目前還沒有放，但格式都已經定案（見 [FORMAT.md](FORMAT.md) §4.6–4.10a）：品牌套件 `.aiide-brand`、匯出樣板 `.aiide-pdf` / `.aiide-word` / `.aiide-excel` / `.aiide-slides`、閱讀外觀 `.aiide-reading`、工作 `.aiide-task`（它會把自己用到的指令與 KB 條目一起帶走）、腳本 `.aiide-script`（它會把自己讀取的檔案一起帶走）、Provider 設定 `.aiide-profile`。1.21.0 再加簡報手冊 `.aiide-handbook`（§4.10b），1.26.0 再加簡報風格 `.aiide-design`（§4.10c）。**每一種、每個風格欄位從哪一版開始，以及怎麼發佈才不影響舊版 App，見 FORMAT.md §2.4。**
 
 `aiide-index.v2.json` 與 `aiide-index.json` 是索引：有它，App 掃描這個 repo 時就不必逐檔抓 manifest，**而且只看索引列出的項目**。1.21.0 起讀 `aiide-index.v2.json`（列全部），1.15–1.20 只讀 `aiide-index.json`（只列它們讀得懂的），這就是新舊版本互不影響的方式（FORMAT.md §2.4）。舊索引不能刪、不能是空的。
 

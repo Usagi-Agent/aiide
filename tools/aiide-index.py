@@ -26,7 +26,7 @@ import zipfile
 FORMAT = 1
 INSTALLABLE = {"prompt", "style", "kb", "brand", "reading", "task", "script",
                "pdfTemplate", "wordTemplate", "excelTemplate", "slidesTemplate",
-               "profile", "handbook"}
+               "profile", "handbook", "design"}
 # Types the app cannot install yet. They are still found and counted, so
 # publishing one is safe — the user is told "needs a newer AI-IDE".
 RESERVED: set[str] = set()
@@ -34,13 +34,14 @@ RESERVED: set[str] = set()
 # The AI-IDE release that first reads each type and each style field — the
 # same table as the app's `ShareCompatibility` (FORMAT.md §2.4).
 OLDEST = "1.15.0"                    # the first release with sharing at all
-LATEST_RELEASED = "1.25.0"           # on the App Store; override with --released
+LATEST_RELEASED = "1.26.0"           # on the App Store; override with --released
 LEGACY_LAST = "1.20.0"               # the last release that reads only aiide-index.json
 TYPE_SINCE = {"prompt": "1.15.0", "style": "1.15.0", "kb": "1.15.0",
               "brand": "1.17.0", "reading": "1.17.0", "task": "1.17.0",
               "script": "1.17.0", "profile": "1.17.0", "pdfTemplate": "1.17.0",
               "wordTemplate": "1.17.0", "excelTemplate": "1.17.0",
-              "slidesTemplate": "1.17.0", "handbook": "1.21.0"}
+              "slidesTemplate": "1.17.0", "handbook": "1.21.0",
+              "design": "1.26.0"}
 FIELD_SINCE = {"refine": "1.15.0", "illustration": "1.15.0", "slideImage": "1.15.0",
                "reportRefine": "1.20.0", "organize": "1.20.0", "expand": "1.20.0",
                "researchPlan": "1.20.0", "researchWrite": "1.20.0",
@@ -48,6 +49,8 @@ FIELD_SINCE = {"refine": "1.15.0", "illustration": "1.15.0", "slideImage": "1.15
                "refine.tone.casual": "1.21.0", "refine.tone.executive": "1.21.0",
                "refine.condense.report": "1.21.0", "refine.condense.deck": "1.21.0",
                "refine.terms": "1.21.0"}
+DESIGN_KEYS = {"design_style", "design_mood", "design_palette",
+               "design_illustration", "design_decor", "design_notes"}
 # `brandKit` was reserved in FORMAT.md before the type existed; the app reads
 # it as `brand`, so this script must not call it an error either.
 TYPE_ALIASES = {"brandKit": "brand"}
@@ -57,11 +60,12 @@ MAX_BYTES = {".aiide-prompt": 1 << 20, ".aiide-style": 1 << 20, ".aiide-kb": 10 
              ".aiide-pdf": 10 << 20, ".aiide-word": 10 << 20,
              ".aiide-excel": 10 << 20, ".aiide-slides": 40 << 20,
              ".aiide-task": 10 << 20, ".aiide-script": 40 << 20,
-             ".aiide-profile": 1 << 20, ".aiide-handbook": 2 << 20}
+             ".aiide-profile": 1 << 20, ".aiide-handbook": 2 << 20,
+             ".aiide-design": 5 << 20}
 EXTENSIONS = (".aiide-prompt", ".aiide-style", ".aiide-kb", ".aiide-brand",
               ".aiide-pdf", ".aiide-word", ".aiide-excel", ".aiide-slides",
               ".aiide-reading", ".aiide-task", ".aiide-script",
-              ".aiide-profile", ".aiide-handbook")
+              ".aiide-profile", ".aiide-handbook", ".aiide-design")
 MANIFEST_KEYS = ("format", "type", "id", "version", "title",
                  "summary", "author", "license", "appMinVersion", "lang", "example",
                  "embeds")
@@ -440,12 +444,39 @@ def read_slides_template(path):
     return read_zip_pack(path, "slidesTemplate", ("template.json",))
 
 
+def read_design(path):
+    manifest = read_zip_pack(path, "design", ("design.json",))
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        try:
+            body = json.loads(z.read("design.json").decode("utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise Problem(f"{path.name}: design.json 不是有效的 JSON")
+    design = body.get("design") if isinstance(body, dict) else None
+    if not isinstance(design, dict) or not isinstance(body.get("name"), str):
+        raise Problem(f"{path.name}: design.json 需要 name 與 design 物件")
+    if not all(isinstance(v, str) for v in design.values()):
+        raise Problem(f"{path.name}: design 的欄位都必須是字串")
+    unknown = sorted(set(design) - DESIGN_KEYS)
+    if unknown:
+        print(f"  ⚠️  {path.name}: App 不收這些欄位：{', '.join(unknown)}（§4.10c）")
+    decor = design.get("design_decor", "").strip().lower()
+    if decor and decor not in ("minimal", "balanced", "rich"):
+        print(f"  ⚠️  {path.name}: design_decor 只有 minimal / balanced / rich，"
+              f"{decor!r} 不會生效（§4.10c）")
+    usable = [k for k, v in design.items() if k in DESIGN_KEYS and v.strip()]
+    if not usable and "assets/master" not in names:
+        raise Problem(f"{path.name}: 沒有任何風格欄位，也沒有母圖")
+    return manifest
+
+
 READERS = {".aiide-prompt": read_prompt, ".aiide-style": read_style, ".aiide-kb": read_kb,
            ".aiide-reading": read_reading, ".aiide-brand": read_brand,
            ".aiide-pdf": read_pdf_template, ".aiide-word": read_word_template,
            ".aiide-excel": read_excel_template, ".aiide-slides": read_slides_template,
            ".aiide-task": read_task, ".aiide-script": read_script,
-           ".aiide-profile": read_profile, ".aiide-handbook": read_handbook}
+           ".aiide-profile": read_profile, ".aiide-handbook": read_handbook,
+           ".aiide-design": read_design}
 
 
 def check_language(manifest, path, rel, problems):
